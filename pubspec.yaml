@@ -26,6 +26,7 @@ flutter:
   assets:
     - assets/logo_banner.png
     - assets/images/grenzi_avatar.jpg
+    - assets/images/grenzi_lynx.png
 
 flutter_launcher_icons:
   android: true

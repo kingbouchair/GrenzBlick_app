@@ -41,9 +41,14 @@ class _GrenziMascotState extends State<GrenziMascot> with SingleTickerProviderSt
           child: child,
         );
       },
-      child: CustomPaint(
-        size: Size(widget.size, widget.size),
-        painter: _LynxPainter(),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Image.asset(
+          'assets/images/grenzi_lynx.png',
+          width: widget.size,
+          height: widget.size,
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }
