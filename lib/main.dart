@@ -133,37 +133,44 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               const SizedBox(height: 20),
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(24),
                 child: Image.asset(
-                  'assets/logo_banner.png',
-                  height: 90,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => Column(
-                    children: [
-                      const Icon(Icons.blur_on, size: 60, color: Color(0xFF0284C7)),
-                      Text('GrenzBlick', style: GoogleFonts.plusJakartaSans(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
-                    ],
-                  ),
+                  'assets/images/grenzi_avatar.jpg',
+                  height: 110,
+                  width: 110,
+                  fit: BoxFit.cover,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text('ZWEI LÄNDER. EIN BLICK.', style: GoogleFonts.plusJakartaSans(fontSize: 12, letterSpacing: 2.0, color: Color(0xFF475569))),
-              const SizedBox(height: 40),
+              const SizedBox(height: 14),
+              RichText(
+                text: TextSpan(
+                  style: GoogleFonts.plusJakartaSans(fontSize: 34, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
+                  children: const [
+                    TextSpan(text: 'grenzi'),
+                    TextSpan(text: '.', style: TextStyle(color: Color(0xFFF97316))),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text('Auf beiden Seiten zuhause.', style: GoogleFonts.plusJakartaSans(fontSize: 14, color: const Color(0xFF64748B))),
+              const SizedBox(height: 32),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Standort-Postleitzahl', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14)),
+                child: Text('Standort-Postleitzahl', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14, color: const Color(0xFF0F172A))),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _plzController,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: const Color(0xFFFFFFFF),
                   hintText: 'z.B. 5080 Laufenburg',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                  prefixIcon: const Icon(Icons.location_on, color: Color(0xFF0284C7)),
+                  hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFF97316), width: 2)),
+                  prefixIcon: const Icon(Icons.location_on, color: Color(0xFFF97316)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -1097,7 +1104,7 @@ class _ZollTabState extends State<ZollTab> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  '💡 GrenzBlick-Tipp: Am Kartenterminal immer in Landeswährung (DE in EUR / CH in CHF) bezahlen – spart bis zu 8% Gebühren!',
+                  '💡 Grenzi\'s Tipp: Am Kartenterminal immer in Landeswährung (DE in EUR / CH in CHF) bezahlen – spart bis zu 8% Gebühren!',
                   style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.white.withOpacity(0.9)),
                 ),
               ),
