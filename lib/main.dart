@@ -31,17 +31,26 @@ class GrenzBlickApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'GrenzBlick',
+      title: 'grenzi.',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0F172A),
-        primaryColor: const Color(0xFF0284C7),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF0284C7),
+      theme: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+        primaryColor: const Color(0xFFF97316),
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFFF97316),
           secondary: Color(0xFF10B981),
-          surface: Color(0xFF1E293B),
+          surface: Color(0xFFFFFFFF),
         ),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFFFFFFF),
+          foregroundColor: Color(0xFF0F172A),
+          elevation: 0,
+        ),
+        cardColor: const Color(0xFFFFFFFF),
+        textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme).apply(
+          bodyColor: const Color(0xFF0F172A),
+          displayColor: const Color(0xFF0F172A),
+        ),
       ),
       home: const MainGatekeeper(),
     );
@@ -269,20 +278,29 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         title: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
               child: Image.asset(
-                'assets/logo_banner.png',
-                height: 32,
-                errorBuilder: (context, error, stackTrace) => const Icon(Icons.blur_on, color: Color(0xFF0284C7)),
+                'assets/images/grenzi_avatar.jpg',
+                height: 34,
+                width: 34,
+                fit: BoxFit.cover,
               ),
             ),
             const SizedBox(width: 10),
-            Text('GrenzBlick', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold)),
+            RichText(
+              text: TextSpan(
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 22, color: const Color(0xFF0F172A)),
+                children: const [
+                  TextSpan(text: 'grenzi'),
+                  TextSpan(text: '.', style: TextStyle(color: Color(0xFFF97316))),
+                ],
+              ),
+            ),
           ],
         ),
         actions: [
@@ -297,7 +315,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFF0284C7)),
               ),
