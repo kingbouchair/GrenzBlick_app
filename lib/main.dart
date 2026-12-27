@@ -9,7 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  const supabaseUrl = 'https://ymddwehgifawycwlmtza.supabase.co';
+  const supabaseUrl = 'https://ymddwehqifawycwlmtza.supabase.co';
   const supabaseAnonKey =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZGR3ZWhxaWZhd3ljd2xtdHphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MjY0NzAsImV4cCI6MjEwODEwMjQ3MH0.aU6WqtIDSqgBWLkCIz_f3fCnBH5KEnAcuYILQek60gU';
 
