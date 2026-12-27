@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/grenzi_theme.dart';
+import 'grenzi_mascot.dart';
 
 class GrenziTipCarousel extends StatefulWidget {
   const GrenziTipCarousel({super.key});
@@ -68,21 +69,11 @@ class _GrenziTipCarouselState extends State<GrenziTipCarousel> {
                           boxShadow: GrenziTheme.cardShadow,
                         ),
                       ),
-                      // TODO: Replace grenzi_avatar.jpg with transparent assets/grenzi_cutout.png
-                      // when cutout asset is available so the lynx ears pop cleanly above the card.
                       Positioned(
-                        left: 10,
-                        top: -8,
+                        left: 8,
+                        top: -10,
                         bottom: 4,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: Image.asset(
-                            'assets/images/grenzi_avatar.jpg',
-                            width: 106,
-                            height: 128,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                        child: const GrenziMascot(size: 112),
                       ),
                       // White Speech Bubble with 1.5px dark border
                       Positioned(

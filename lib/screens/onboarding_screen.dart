@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/grenzi_theme.dart';
 import '../widgets/grenzi_header.dart';
+import '../widgets/grenzi_mascot.dart';
 import 'main_navigation_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -61,15 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       child: Row(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
-                              'assets/images/grenzi_avatar.jpg',
-                              width: 68,
-                              height: 68,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                          const GrenziMascot(size: 68),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
