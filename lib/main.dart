@@ -43,13 +43,13 @@ class GrenzBlickApp extends StatelessWidget {
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFFFFFFFF),
-          foregroundColor: Color(0xFF0F172A),
+          foregroundColor: Color(0xFFF1F5F9),
           elevation: 0,
         ),
         cardColor: const Color(0xFFFFFFFF),
         textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme).apply(
-          bodyColor: const Color(0xFF0F172A),
-          displayColor: const Color(0xFF0F172A),
+          bodyColor: const Color(0xFFF1F5F9),
+          displayColor: const Color(0xFFF1F5F9),
         ),
       ),
       home: const MainGatekeeper(),
@@ -147,7 +147,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              Text('ZWEI LÄNDER. EIN BLICK.', style: GoogleFonts.plusJakartaSans(fontSize: 12, letterSpacing: 2.0, color: Colors.white70)),
+              Text('ZWEI LÄNDER. EIN BLICK.', style: GoogleFonts.plusJakartaSans(fontSize: 12, letterSpacing: 2.0, color: Color(0xFF475569))),
               const SizedBox(height: 40),
               Align(
                 alignment: Alignment.centerLeft,
@@ -160,7 +160,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0xFF1E293B),
+                  fillColor: const Color(0xFFFFFFFF),
                   hintText: 'z.B. 5080 Laufenburg',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   prefixIcon: const Icon(Icons.location_on, color: Color(0xFF0284C7)),
@@ -294,7 +294,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             const SizedBox(width: 10),
             RichText(
               text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 22, color: const Color(0xFF0F172A)),
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 22, color: const Color(0xFFF1F5F9)),
                 children: const [
                   TextSpan(text: 'grenzi'),
                   TextSpan(text: '.', style: TextStyle(color: Color(0xFFF97316))),
@@ -331,7 +331,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.settings, color: Colors.white70),
+            icon: const Icon(Icons.settings, color: Color(0xFF475569)),
             onPressed: () async {
               final prefs = await SharedPreferences.getInstance();
               await prefs.setBool('isOnboarded', false);
@@ -351,8 +351,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         selectedItemColor: const Color(0xFF0284C7),
-        unselectedItemColor: Colors.white38,
-        backgroundColor: const Color(0xFF1E293B),
+        unselectedItemColor: Color(0xFF94A3B8),
+        backgroundColor: const Color(0xFFFFFFFF),
         onTap: (index) => setState(() => _currentIndex = index),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.shopping_bag_outlined), activeIcon: Icon(Icons.shopping_bag), label: 'Angebote'),
@@ -376,7 +376,7 @@ class AngeboteTab extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       children: [
         Card(
-          color: const Color(0xFF1E293B),
+          color: const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(20.0),
@@ -392,7 +392,7 @@ class AngeboteTab extends StatelessWidget {
                       children: [
                         Text('Supermarkt Prospekte DE & CH', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 4),
-                        const Text('Aldi Süd, Lidl DE, Coop, Migros', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                        const Text('Aldi Süd, Lidl DE, Coop, Migros', style: TextStyle(color: Color(0xFF475569), fontSize: 12)),
                       ],
                     )
                   ],
@@ -400,8 +400,8 @@ class AngeboteTab extends StatelessWidget {
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(10)),
-                  child: const Text('🛒 Angebote im Grenzgebiet werden geladen...', style: TextStyle(color: Colors.white70)),
+                  decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10)),
+                  child: const Text('🛒 Angebote im Grenzgebiet werden geladen...', style: TextStyle(color: Color(0xFF475569))),
                 )
               ],
             ),
@@ -651,7 +651,7 @@ class _TankenTabState extends State<TankenTab> {
                       const SizedBox(height: 2),
                       const Text(
                         'Vergleiche DE & CH auf einen Blick – mit dem Schalter sortierst du nach Distanz oder Bestpreis!',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
+                        style: TextStyle(color: Color(0xFF475569), fontSize: 11),
                       ),
                     ],
                   ),
@@ -665,7 +665,7 @@ class _TankenTabState extends State<TankenTab> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFF0284C7).withOpacity(0.3)),
             ),
@@ -685,7 +685,7 @@ class _TankenTabState extends State<TankenTab> {
                 IconButton(
                   icon: widget.isLoadingRate
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.refresh, size: 18, color: Colors.white70),
+                      : const Icon(Icons.refresh, size: 18, color: Color(0xFF475569)),
                   onPressed: () {
                     widget.onRefreshRate();
                     _fetchCombinedStations();
@@ -726,7 +726,7 @@ class _TankenTabState extends State<TankenTab> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: const [
-                              Text('Günstigster Super E5', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                              Text('Günstigster Super E5', style: TextStyle(color: Color(0xFF475569), fontSize: 11, fontWeight: FontWeight.bold)),
                               Icon(Icons.navigation, size: 12, color: Color(0xFF10B981)),
                             ],
                           ),
@@ -738,11 +738,11 @@ class _TankenTabState extends State<TankenTab> {
                             ),
                             Text(
                               '${_cheapestE5Station!['country'] == 'DE' ? '🇩🇪' : '🇨🇭'} ${_cheapestE5Station!['brand']}',
-                              style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11, fontWeight: FontWeight.bold),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ] else
-                            const Text('N/A', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                            const Text('N/A', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
                         ],
                       ),
                     ),
@@ -773,7 +773,7 @@ class _TankenTabState extends State<TankenTab> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: const [
-                              Text('Günstigster Diesel', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                              Text('Günstigster Diesel', style: TextStyle(color: Color(0xFF475569), fontSize: 11, fontWeight: FontWeight.bold)),
                               Icon(Icons.navigation, size: 12, color: Color(0xFF0284C7)),
                             ],
                           ),
@@ -785,11 +785,11 @@ class _TankenTabState extends State<TankenTab> {
                             ),
                             Text(
                               '${_cheapestDieselStation!['country'] == 'DE' ? '🇩🇪' : '🇨🇭'} ${_cheapestDieselStation!['brand']}',
-                              style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11, fontWeight: FontWeight.bold),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ] else
-                            const Text('N/A', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                            const Text('N/A', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
                         ],
                       ),
                     ),
@@ -807,9 +807,9 @@ class _TankenTabState extends State<TankenTab> {
                 ),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFFFFFFFF),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: Color(0xFFE2E8F0)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -830,7 +830,7 @@ class _TankenTabState extends State<TankenTab> {
                           ),
                           child: Text(
                             'Entfernung',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: !_sortByPrice ? Colors.white : Colors.white60),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: !_sortByPrice ? Colors.white : Color(0xFF475569)),
                           ),
                         ),
                       ),
@@ -850,7 +850,7 @@ class _TankenTabState extends State<TankenTab> {
                           ),
                           child: Text(
                             'Günstigster Preis',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _sortByPrice ? Colors.white : Colors.white60),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _sortByPrice ? Colors.white : Color(0xFF475569)),
                           ),
                         ),
                       ),
@@ -870,7 +870,7 @@ class _TankenTabState extends State<TankenTab> {
           else if (_allStations.isEmpty)
             const Padding(
               padding: EdgeInsets.all(20.0),
-              child: Text('Keine Tankstellen gefunden.', style: TextStyle(color: Colors.white60)),
+              child: Text('Keine Tankstellen gefunden.', style: TextStyle(color: Color(0xFF475569))),
             )
           else
             ..._allStations.map((st) {
@@ -887,7 +887,7 @@ class _TankenTabState extends State<TankenTab> {
               final double? dieselCHF = st['dieselCHF'];
 
               return Card(
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFFFFFFFF),
                 margin: const EdgeInsets.only(bottom: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 child: InkWell(
@@ -907,7 +907,7 @@ class _TankenTabState extends State<TankenTab> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0F172A),
+                                      color: const Color(0xFFF1F5F9),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(country == 'DE' ? '🇩🇪 DE' : '🇨🇭 CH', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
@@ -918,7 +918,7 @@ class _TankenTabState extends State<TankenTab> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(name, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 15)),
-                                        Text("$street, $place", style: const TextStyle(color: Colors.white54, fontSize: 11), overflow: TextOverflow.ellipsis),
+                                        Text("$street, $place", style: const TextStyle(color: Color(0xFF64748B), fontSize: 11), overflow: TextOverflow.ellipsis),
                                       ],
                                     ),
                                   ),
@@ -975,14 +975,14 @@ class _TankenTabState extends State<TankenTab> {
                               child: Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: const Color(0xFFF1F5F9),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(color: const Color(0xFF10B981).withOpacity(0.5)),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('Super E5 / Bleifrei 95', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                                    const Text('Super E5 / Bleifrei 95', style: TextStyle(color: Color(0xFF64748B), fontSize: 11)),
                                     const SizedBox(height: 2),
                                     Text(
                                       _formatPrice(widget.displayCurrency == 'CHF' ? e5CHF : e5EUR),
@@ -992,7 +992,7 @@ class _TankenTabState extends State<TankenTab> {
                                       widget.displayCurrency == 'CHF'
                                           ? (e5EUR != null ? '€ ${e5EUR.toStringAsFixed(3)}' : '')
                                           : (e5CHF != null ? 'CHF ${e5CHF.toStringAsFixed(3)}' : ''),
-                                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                                     ),
                                   ],
                                 ),
@@ -1003,13 +1003,13 @@ class _TankenTabState extends State<TankenTab> {
                               child: Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: const Color(0xFFF1F5F9),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('Diesel', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                                    const Text('Diesel', style: TextStyle(color: Color(0xFF64748B), fontSize: 11)),
                                     const SizedBox(height: 2),
                                     Text(
                                       _formatPrice(widget.displayCurrency == 'CHF' ? dieselCHF : dieselEUR),
@@ -1019,7 +1019,7 @@ class _TankenTabState extends State<TankenTab> {
                                       widget.displayCurrency == 'CHF'
                                           ? (dieselEUR != null ? '€ ${dieselEUR.toStringAsFixed(3)}' : '')
                                           : (dieselCHF != null ? 'CHF ${dieselCHF.toStringAsFixed(3)}' : ''),
-                                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                                     ),
                                   ],
                                 ),
@@ -1037,7 +1037,7 @@ class _TankenTabState extends State<TankenTab> {
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(color: const Color(0xFF0284C7).withOpacity(0.5)),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                              backgroundColor: const Color(0xFF0F172A),
+                              backgroundColor: const Color(0xFFF1F5F9),
                             ),
                             onPressed: () => _openMaps(name, street, place),
                             icon: const Icon(Icons.map_outlined, size: 16, color: Color(0xFF0284C7)),
@@ -1106,7 +1106,7 @@ class _ZollTabState extends State<ZollTab> {
         ),
         const SizedBox(height: 20),
         Card(
-          color: const Color(0xFF1E293B),
+          color: const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(18.0),
@@ -1122,7 +1122,7 @@ class _ZollTabState extends State<ZollTab> {
                   decoration: InputDecoration(
                     labelText: 'Einkaufswert in EUR (€)',
                     filled: true,
-                    fillColor: const Color(0xFF0F172A),
+                    fillColor: const Color(0xFFF1F5F9),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                     prefixIcon: const Icon(Icons.euro, color: Color(0xFF0284C7)),
                   ),
@@ -1136,7 +1136,7 @@ class _ZollTabState extends State<ZollTab> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('DE MwSt Rückerstattung (19%):', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const Text('DE MwSt Rückerstattung (19%):', style: TextStyle(color: Color(0xFF475569), fontSize: 13)),
                     Text('€ ${mwstDE.toStringAsFixed(2)}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, color: const Color(0xFF10B981))),
                   ],
                 ),
@@ -1144,11 +1144,11 @@ class _ZollTabState extends State<ZollTab> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Wert in CHF (Live-Kurs):', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const Text('Wert in CHF (Live-Kurs):', style: TextStyle(color: Color(0xFF475569), fontSize: 13)),
                     Text('CHF ${totalCHF.toStringAsFixed(2)}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold)),
                   ],
                 ),
-                const Divider(height: 24, color: Colors.white12),
+                const Divider(height: 24, color: Color(0xFFE2E8F0)),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -1169,7 +1169,7 @@ class _ZollTabState extends State<ZollTab> {
                               style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, color: isZollfrei ? const Color(0xFF10B981) : Colors.redAccent, fontSize: 13),
                             ),
                             if (!isZollfrei)
-                              Text('Schweizer MwSt (8.1%): ca. CHF ${chMwSt.toStringAsFixed(2)}', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                              Text('Schweizer MwSt (8.1%): ca. CHF ${chMwSt.toStringAsFixed(2)}', style: const TextStyle(color: Color(0xFF475569), fontSize: 11)),
                           ],
                         ),
                       )
@@ -1194,7 +1194,7 @@ class _ZollTabState extends State<ZollTab> {
 
   Widget _buildLimitCard(IconData icon, String title, String limit) {
     return Card(
-      color: const Color(0xFF1E293B),
+      color: const Color(0xFFFFFFFF),
       margin: const EdgeInsets.only(bottom: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: ListTile(
@@ -1202,7 +1202,7 @@ class _ZollTabState extends State<ZollTab> {
         title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(6)),
           child: Text(limit, style: GoogleFonts.plusJakartaSans(color: const Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 12)),
         ),
       ),
