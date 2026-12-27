@@ -419,6 +419,7 @@ class _TankenTabState extends State<TankenTab> {
   final String _apiKey = "780326d0-ceae-4fac-aca7-9cf3d194e2de";
   List<Map<String, dynamic>> _allStations = [];
   bool _isLoadingStations = true;
+  bool _sortByPrice = false;
 
   Map<String, dynamic>? _cheapestE5Station;
   Map<String, dynamic>? _cheapestDieselStation;
@@ -535,7 +536,7 @@ class _TankenTabState extends State<TankenTab> {
       ]);
     }
 
-    combined.sort((a, b) => (a['dist'] as double).compareTo(b['dist'] as double));
+    _sortStations(combined);
 
     _calculateBestPrices(combined);
 
@@ -543,6 +544,18 @@ class _TankenTabState extends State<TankenTab> {
       _allStations = combined;
       _isLoadingStations = false;
     });
+  }
+
+  void _sortStations(List<Map<String, dynamic>> stations) {
+    if (_sortByPrice) {
+      stations.sort((a, b) {
+        final double aPrice = (widget.displayCurrency == 'CHF' ? a['e5CHF'] : a['e5EUR']) ?? 999.0;
+        final double bPrice = (widget.displayCurrency == 'CHF' ? b['e5CHF'] : b['e5EUR']) ?? 999.0;
+        return aPrice.compareTo(bPrice);
+      });
+    } else {
+      stations.sort((a, b) => (a['dist'] as double).compareTo(b['dist'] as double));
+    }
   }
 
   void _calculateBestPrices(List<Map<String, dynamic>> stations) {
@@ -593,6 +606,43 @@ class _TankenTabState extends State<TankenTab> {
       child: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
+          // GRENZI TIPP BANNER
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [const Color(0xFFF97316).withOpacity(0.18), const Color(0xFF0284C7).withOpacity(0.12)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFF97316).withOpacity(0.5)),
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset('assets/images/grenzi_avatar.jpg', width: 48, height: 48, fit: BoxFit.cover),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("Grenzi's Tipp", style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFFF97316))),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Vergleiche DE & CH auf einen Blick – mit dem Schalter sortierst du nach Distanz oder Bestpreis!',
+                        style: TextStyle(color: Colors.white70, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
           // Live Kurs Banner
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -733,8 +783,62 @@ class _TankenTabState extends State<TankenTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Alle Tankstellen (nach Distanz)', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 15)),
-                const Text('📍 Nächste zuerst', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                Text(
+                  _sortByPrice ? 'Alle Tankstellen (nach Preis)' : 'Alle Tankstellen (nach Distanz)',
+                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E293B),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () {
+                          setState(() {
+                            _sortByPrice = false;
+                            _sortStations(_allStations);
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: !_sortByPrice ? const Color(0xFFF97316) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            'Entfernung',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: !_sortByPrice ? Colors.white : Colors.white60),
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () {
+                          setState(() {
+                            _sortByPrice = true;
+                            _sortStations(_allStations);
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: _sortByPrice ? const Color(0xFFF97316) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            'Günstigster Preis',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _sortByPrice ? Colors.white : Colors.white60),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
