@@ -14,7 +14,7 @@ Stand: 30.12.2026 · Version 1.2.0 (Build 3)
 - **APK zum direkten Testen:** `build/app/outputs/flutter-apk/app-release.apk`
 - **Datenschutz-URL:** `https://grenzi-w0rcd7.freebuff.site/datenschutz`
 - **Webseite:** `https://grenzi-w0rcd7.freebuff.site`
-- **Store-Grafiken:** Feature-Bild und 5 Handy-Screenshots liegen fertig in `store/` (siehe Abschnitt 4).
+- **Store-Grafiken:** App-Symbol, Feature-Bild und 5 Handy-Screenshots liegen fertig in `store/` (siehe Abschnitt 4).
 - **Internet-Berechtigung:** nur `INTERNET` in `AndroidManifest.xml`
 
 ## 2. Store-Eintrag (Texte zum Kopieren)
@@ -88,7 +88,7 @@ Alle Dateien liegen als PNG direkt im Ordner `store/` und können so in die Play
   4. `store/screenshot_04_stau.png` – Stau, Grenzübergänge und Filter am Hochrhein
   5. `store/screenshot_05_tanken.png` – Tankenpreise CH/DE, Wechselkurs und günstigste Preise
 - **Reihenfolge im Store:** Angebote → Prospekte → Zoll → Stau → Tanken (so benennen die Dateinummern).
-- **App-Symbol 512×512:** noch aus `assets/grenzi_app_icon.png` auf 512×512 px skalieren und in der Play Console hochladen.
+- **App-Symbol 512×512:** `store/icon_512x512.png` – aus `assets/grenzi_app_icon.png` (1024×1024) hochwertig auf 512×512 px verkleinert, ohne Beschnitt.
 - **Tablet-Screenshots:** optional, können später mit demselben Browser-Ablauf ergänzt werden.
 
 Hinweis: Die Screenshots zeigen den Stand vom 30.12.2026. Bei einer späteren Veröffentlichung können sie mit der aktuellen Web-App neu aufgenommen werden.
