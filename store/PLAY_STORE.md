@@ -14,6 +14,7 @@ Stand: 30.12.2026 · Version 1.2.0 (Build 3)
 - **APK zum direkten Testen:** `build/app/outputs/flutter-apk/app-release.apk`
 - **Datenschutz-URL:** `https://grenzi-w0rcd7.freebuff.site/datenschutz`
 - **Webseite:** `https://grenzi-w0rcd7.freebuff.site`
+- **Store-Grafiken:** Feature-Bild und 5 Handy-Screenshots liegen fertig in `store/` (siehe Abschnitt 4).
 - **Internet-Berechtigung:** nur `INTERNET` in `AndroidManifest.xml`
 
 ## 2. Store-Eintrag (Texte zum Kopieren)
@@ -75,12 +76,22 @@ Preise ohne Gewähr. Schau vor dem Losfahren immer noch einmal auf die Anzeige o
 - **Behörden/Kategorien:** Keine Nachrichten-App, keine Regierungs-App.
 - **Länder:** Schweiz, Deutschland (zuerst), später Österreich.
 
-## 4. Nötige Grafiken (noch zu erstellen/hochladen)
+## 4. Grafiken (fertig im store-Ordner)
 
-- **App-Symbol 512×512:** `assets/grenzi_app_icon.png` (vor Upload auf 512×512 skalieren)
-- **Feature-Grafik 1024×500:** Logo + Maskottchen + Schriftzug „Tanken, Deals, Zoll – Schweiz & Deutschland“ ( selbst erstellen, keine fremden Logos verwenden)
-- **Telefon-Screenshots (mind. 2, empfohlen 4–8):** Angebote, Tanken, Zoll, Stau – im Browser oder auf dem Handy aufnehmen (Format 1080×1920 oder 1080×2400)
-- **Tablet-Screenshots:** optional
+Alle Dateien liegen als PNG direkt im Ordner `store/` und können so in die Play Console hochgeladen werden:
+
+- **Feature-Grafik 1024×500:** `store/feature_graphic_1024x500.png` – dunkler Hintergrund, Logo, Maskottchen, Schriftzug „Tanken, Deals & Zoll. Eine App. Beide Seiten.“ und Funktions-Chips.
+- **Telefon-Screenshots (5 Stück, je 1080×1920, Portrait 9:16):** aufgenommen aus der Live-Web-App mit PLZ 5080:
+  1. `store/screenshot_01_angebote.png` – Top-Deals mit Live-Stand, Preis und Rabatt
+  2. `store/screenshot_02_prospekte.png` – Prospekte aller Händler für Schweiz und Deutschland
+  3. `store/screenshot_03_zoll.png` – Einkaufs-Check, Waren-Check, Zollämter, Feiertage & Silvester-Zeiten
+  4. `store/screenshot_04_stau.png` – Stau, Grenzübergänge und Filter am Hochrhein
+  5. `store/screenshot_05_tanken.png` – Tankenpreise CH/DE, Wechselkurs und günstigste Preise
+- **Reihenfolge im Store:** Angebote → Prospekte → Zoll → Stau → Tanken (so benennen die Dateinummern).
+- **App-Symbol 512×512:** noch aus `assets/grenzi_app_icon.png` auf 512×512 px skalieren und in der Play Console hochladen.
+- **Tablet-Screenshots:** optional, können später mit demselben Browser-Ablauf ergänzt werden.
+
+Hinweis: Die Screenshots zeigen den Stand vom 30.12.2026. Bei einer späteren Veröffentlichung können sie mit der aktuellen Web-App neu aufgenommen werden.
 
 ## 5. Ablauf im Play Console
 
