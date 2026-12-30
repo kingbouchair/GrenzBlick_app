@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'theme/grenzi_theme.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/main_navigation_screen.dart';
+import 'widgets/grenzi_splash_overlay.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +49,7 @@ class MainGatekeeper extends StatefulWidget {
 class _MainGatekeeperState extends State<MainGatekeeper> {
   bool _isOnboarded = false;
   bool _isLoading = true;
+  bool _showSplash = true;
 
   @override
   void initState() {
@@ -66,10 +68,30 @@ class _MainGatekeeperState extends State<MainGatekeeper> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: GrenziTheme.orange)),
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset('assets/grenzi_idle.png', height: 120, fit: BoxFit.contain),
+              const SizedBox(height: 16),
+              const CircularProgressIndicator(color: GrenziTheme.orange),
+            ],
+          ),
+        ),
       );
     }
-    return _isOnboarded ? const MainNavigationScreen() : const OnboardingScreen();
+    final content = _isOnboarded ? const MainNavigationScreen() : const OnboardingScreen();
+    return Stack(
+      children: [
+        content,
+        if (_showSplash)
+          GrenziSplashOverlay(
+            onFinished: () {
+              if (mounted) setState(() => _showSplash = false);
+            },
+          ),
+      ],
+    );
   }
 }

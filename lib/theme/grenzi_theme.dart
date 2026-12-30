@@ -9,6 +9,7 @@ class GrenziTheme {
   static const Color secondaryText = Color(0xFF64748B);
   static const Color borderLight = Color(0xFFE2E8F0);
   static const Color green = Color(0xFF10B981);
+  static const Color red = Color(0xFFDC2626);
 
   static List<BoxShadow> get cardShadow => [
         BoxShadow(

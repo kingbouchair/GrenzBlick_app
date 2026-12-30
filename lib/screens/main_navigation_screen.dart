@@ -6,6 +6,7 @@ import '../theme/grenzi_theme.dart';
 import '../widgets/grenzi_header.dart';
 import '../widgets/grenzi_tip_carousel.dart';
 import 'angebote_tab.dart';
+import 'prospekte_tab.dart';
 import 'zoll_tab.dart';
 import 'verkehr_tab.dart';
 import 'tanken_tab.dart';
@@ -18,7 +19,8 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _currentIndex = 1; // Start on Zoll & Info or Tanken
+  int _currentIndex = 0; // Start on Angebote
+  int _verkehrRefreshToken = 0;
   double _exchangeRate = 0.9261;
   bool _isLoadingRate = false;
   String _activeCurrency = 'CHF';
@@ -32,12 +34,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Future<void> _fetchExchangeRate() async {
     setState(() => _isLoadingRate = true);
     try {
-      final res = await http.get(Uri.parse('https://v6.exchangerate-api.com/v6/77e851035f91920ec899c579/latest/EUR'));
+      final res = await http
+          .get(Uri.parse(
+              'https://v6.exchangerate-api.com/v6/77e851035f91920ec899c579/latest/EUR'))
+          .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
-        setState(() {
-          _exchangeRate = (data['conversion_rates']['CHF'] as num).toDouble();
-        });
+        final chf = (data['conversion_rates']?['CHF'] as num?)?.toDouble();
+        if (chf != null && chf > 0 && mounted) {
+          setState(() {
+            _exchangeRate = chf;
+          });
+        }
       }
     } catch (_) {}
     if (mounted) {
@@ -48,9 +56,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      const AngeboteTab(),
+      AngeboteTab(exchangeRate: _exchangeRate),
+      const ProspekteTab(),
       ZollTab(exchangeRate: _exchangeRate),
-      const VerkehrTab(),
+      VerkehrTab(refreshToken: _verkehrRefreshToken),
       TankenTab(
         exchangeRate: _exchangeRate,
         onRefreshRate: _fetchExchangeRate,
@@ -71,10 +80,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           const GrenziHeader(logoSize: 30),
           const GrenziTipCarousel(),
           Expanded(
-            child: Container(
-              width: double.infinity,
-              color: GrenziTheme.background,
-              child: screens[_currentIndex],
+            child: IndexedStack(
+              index: _currentIndex,
+              children: screens,
             ),
           ),
         ],
@@ -86,8 +94,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget _buildBottomNavBar() {
     final items = [
       {'icon': Icons.shopping_bag_outlined, 'activeIcon': Icons.shopping_bag, 'label': 'Angebote'},
-      {'icon': Icons.local_police_outlined, 'activeIcon': Icons.local_police, 'label': 'Zoll & Info'},
-      {'icon': Icons.directions_car_outlined, 'activeIcon': Icons.directions_car, 'label': 'Verkehr'},
+      {'icon': Icons.auto_stories_outlined, 'activeIcon': Icons.auto_stories, 'label': 'Prospekte'},
+      {'icon': Icons.local_police_outlined, 'activeIcon': Icons.local_police, 'label': 'Zoll'},
+      {'icon': Icons.directions_car_outlined, 'activeIcon': Icons.directions_car, 'label': 'Stau'},
       {'icon': Icons.local_gas_station_outlined, 'activeIcon': Icons.local_gas_station, 'label': 'Tanken'},
     ];
 
@@ -110,7 +119,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             final item = items[index];
             return Expanded(
               child: InkWell(
-                onTap: () => setState(() => _currentIndex = index),
+                onTap: () => setState(() {
+                  _currentIndex = index;
+                  if (index == 3) _verkehrRefreshToken++;
+                }),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -133,7 +145,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     Text(
                       item['label'] as String,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                         color: isActive ? GrenziTheme.orange : GrenziTheme.ink,
                       ),

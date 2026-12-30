@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/grenzi_theme.dart';
 import '../widgets/grenzi_icons.dart';
+import '../widgets/tab_header.dart';
 
 class ZollTab extends StatelessWidget {
   final double exchangeRate;
@@ -12,13 +13,11 @@ class ZollTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
-        Text(
-          'Zoll & Info',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 25,
-            fontWeight: FontWeight.w800,
-            color: GrenziTheme.ink,
-          ),
+        const TabHeader(
+          title: 'Zoll & Info',
+          subtitle: 'Einkaufs-Check, Freimengen & Zollämter',
+          asset: 'assets/grenzi_zoll.png',
+          assetHeight: 66,
         ),
         const SizedBox(height: 16),
         GridView.count(
@@ -32,7 +31,7 @@ class ZollTab extends StatelessWidget {
             _buildTile(
               context,
               icon: const GrenziBagIcon(size: 54),
-              title: 'Freigrenzen-\nRechner',
+              title: 'Einkaufs-Check',
               onTap: () => _openCalculatorSheet(context),
             ),
             _buildTile(
@@ -91,8 +90,10 @@ class ZollTab extends StatelessWidget {
   }
 
   void _openCalculatorSheet(BuildContext context) {
-    final controller = TextEditingController(text: '150');
-    double inputEUR = 150;
+    final controller = TextEditingController(text: '100');
+    double inputEUR = 100;
+    bool isFood = false;
+    int persons = 1;
 
     showModalBottomSheet(
       context: context,
@@ -103,83 +104,168 @@ class ZollTab extends StatelessWidget {
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
-          final mwstDE = inputEUR - (inputEUR / 1.19);
-          final totalCHF = inputEUR * exchangeRate;
-          final isZollfrei = totalCHF <= 300;
-          final chMwSt = isZollfrei ? 0.0 : (totalCHF * 0.081);
+          final deRate = isFood ? 0.07 : 0.19;
+          final chRate = isFood ? 0.026 : 0.081;
+          final netEUR = inputEUR / (1 + deRate);
+          final refundEUR = inputEUR - netEUR;
+          final netCHF = netEUR * exchangeRate;
+          final limitCHF = 150.0 * persons;
+          final overLimit = netCHF > limitCHF;
+          final swissVat = overLimit ? netCHF * chRate : 0.0;
+          final endCHF = netCHF + swissVat;
+          final savingCHF = inputEUR * exchangeRate - endCHF;
+          final canRefund = inputEUR >= 50;
 
           return Padding(
             padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Freigrenzen-Rechner',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w800, color: GrenziTheme.ink),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.number,
-                  style: GoogleFonts.plusJakartaSans(color: GrenziTheme.ink, fontWeight: FontWeight.w700),
-                  decoration: InputDecoration(
-                    labelText: 'Einkaufswert in EUR (€)',
-                    filled: true,
-                    fillColor: GrenziTheme.background,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                    prefixIcon: const Icon(Icons.euro, color: GrenziTheme.orange),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Einkaufs-Check',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w800, color: GrenziTheme.ink),
                   ),
-                  onChanged: (val) => setModalState(() => inputEUR = double.tryParse(val) ?? 0),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('DE MwSt Rückerstattung (19%):', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 13)),
-                    Text('€ ${mwstDE.toStringAsFixed(2)}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: GrenziTheme.green)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Wert in CHF (Live-Kurs):', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 13)),
-                    Text('CHF ${totalCHF.toStringAsFixed(2)}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: GrenziTheme.ink)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isZollfrei ? GrenziTheme.green.withOpacity(0.12) : Colors.redAccent.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
+                  const SizedBox(height: 4),
+                  const Text('Lohnt sich der Einkauf in Deutschland?', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 12.5)),
+                  const SizedBox(height: 14),
+                  Row(
                     children: [
-                      Icon(isZollfrei ? Icons.check_circle : Icons.warning, color: isZollfrei ? GrenziTheme.green : Colors.redAccent),
-                      const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isZollfrei ? 'ZOLLFREI IN DIE SCHWEIZ' : 'ZOLLPFLICHTIG (Über 300 CHF)',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontWeight: FontWeight.w800,
-                                color: isZollfrei ? GrenziTheme.green : Colors.redAccent,
-                                fontSize: 13,
-                              ),
-                            ),
-                            if (!isZollfrei)
-                              Text('Schweizer MwSt (8.1%): ca. CHF ${chMwSt.toStringAsFixed(2)}', style: const TextStyle(color: GrenziTheme.secondaryText, fontSize: 12)),
-                          ],
+                        child: ChoiceChip(
+                          label: const Text('Allgemein 19 %'),
+                          selected: !isFood,
+                          selectedColor: GrenziTheme.orange.withOpacity(0.18),
+                          onSelected: (_) => setModalState(() => isFood = false),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Text('Lebensmittel 7 %'),
+                          selected: isFood,
+                          selectedColor: GrenziTheme.orange.withOpacity(0.18),
+                          onSelected: (_) => setModalState(() => isFood = true),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: controller,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    style: GoogleFonts.plusJakartaSans(color: GrenziTheme.ink, fontWeight: FontWeight.w700),
+                    decoration: InputDecoration(
+                      labelText: 'Einkaufswert in EUR (inkl. dt. MwSt)',
+                      filled: true,
+                      fillColor: GrenziTheme.background,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                      prefixIcon: const Icon(Icons.euro, color: GrenziTheme.orange),
+                    ),
+                    onChanged: (val) => setModalState(() => inputEUR = double.tryParse(val.replaceAll(',', '.')) ?? 0),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('Personen (Freigrenze pro Person)', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 13)),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: persons > 1 ? () => setModalState(() => persons--) : null,
+                        icon: const Icon(Icons.remove_circle_outline, color: GrenziTheme.orange),
+                      ),
+                      Text('$persons', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: GrenziTheme.ink)),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: persons < 5 ? () => setModalState(() => persons++) : null,
+                        icon: const Icon(Icons.add_circle_outline, color: GrenziTheme.orange),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: GrenziTheme.background, borderRadius: BorderRadius.circular(14)),
+                    child: Column(
+                      children: [
+                        _buildResultRow('Deutsche MwSt zurück (wenn Händler erstattet)', '€ ${refundEUR.toStringAsFixed(2)}'),
+                        const SizedBox(height: 6),
+                        _buildResultRow('Warenwert ohne dt. MwSt', 'CHF ${netCHF.toStringAsFixed(2)}'),
+                        const SizedBox(height: 6),
+                        _buildResultRow('Freigrenze ($persons × CHF 150)', 'CHF ${limitCHF.toStringAsFixed(0)}'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: overLimit ? Colors.redAccent.withOpacity(0.12) : GrenziTheme.green.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(overLimit ? Icons.warning : Icons.check_circle, color: overLimit ? Colors.redAccent : GrenziTheme.green),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                overLimit
+                                    ? 'ÜBER DER FREIGRENZE – Schweizer MwSt ${isFood ? '2,6' : '8,1'} % auf den ganzen Wert'
+                                    : 'UNTER DER FREIGRENZE – keine Schweizer MwSt',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontWeight: FontWeight.w800,
+                                  color: overLimit ? Colors.redAccent : GrenziTheme.green,
+                                  fontSize: 12.5,
+                                  height: 1.25,
+                                ),
+                              ),
+                              if (overLimit)
+                                Text('Am Zoll ca. CHF ${swissVat.toStringAsFixed(2)}', style: const TextStyle(color: GrenziTheme.secondaryText, fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Endpreis in der Schweiz ca.', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 12)),
+                            Text('CHF ${endCHF.toStringAsFixed(2)}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: GrenziTheme.ink, fontSize: 18)),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text('Ersparnis', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 12)),
+                          Text(
+                            '${savingCHF >= 0 ? '− ' : '+ '}CHF ${savingCHF.abs().toStringAsFixed(2)}',
+                            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: savingCHF >= 0 ? GrenziTheme.green : Colors.redAccent, fontSize: 18),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (!canRefund)
+                    const Text('Hinweis: Ausfuhrschein erst ab 50 € pro Beleg möglich.', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 11.5, height: 1.3)),
+                  if (!canRefund) const SizedBox(height: 4),
+                  const Text(
+                    'Regeln: Wertfreigrenze CHF 150 pro Person und Tag (seit 1.1.2025). Darüber zählt der ganze Wert. Der Wert ohne deutsche MwSt ist massgebend. Ein Einzelstück über CHF 150 ist immer steuerpflichtig. Fleisch, Alkohol und Tabak haben eigene Freimengen (siehe Waren-Check). Die Erstattung hängt vom Händler ab. Angaben ohne Gewähr.',
+                    style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 11, height: 1.3),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -187,13 +273,27 @@ class ZollTab extends StatelessWidget {
     );
   }
 
+  Widget _buildResultRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(label, style: const TextStyle(color: GrenziTheme.secondaryText, fontSize: 12.5)),
+        ),
+        const SizedBox(width: 8),
+        Text(value, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: GrenziTheme.ink, fontSize: 13)),
+      ],
+    );
+  }
+
   void _openLimitsSheet(BuildContext context) {
     final limits = [
       {'icon': Icons.restaurant, 'title': 'Fleisch & Fleischwaren', 'limit': '1 kg'},
+      {'icon': Icons.breakfast_dining, 'title': 'Butter & Rahm', 'limit': '1 kg / Liter'},
+      {'icon': Icons.opacity, 'title': 'Speiseöle, Fette, Margarine', 'limit': '5 kg / Liter'},
       {'icon': Icons.local_drink, 'title': 'Alkohol (bis 18 Vol.-%)', 'limit': '5 Liter'},
       {'icon': Icons.wine_bar, 'title': 'Alkohol (über 18 Vol.-%)', 'limit': '1 Liter'},
-      {'icon': Icons.smoking_rooms, 'title': 'Tabakwaren', 'limit': '250 Zigaretten'},
-      {'icon': Icons.opacity, 'title': 'Butter & Speiseöle', 'limit': '1 kg / 1 Liter'},
+      {'icon': Icons.smoking_rooms, 'title': 'Tabakwaren', 'limit': '250 Stück / 250 g'},
     ];
 
     showModalBottomSheet(
@@ -218,6 +318,11 @@ class ZollTab extends StatelessWidget {
                     child: Text(item['limit'] as String, style: GoogleFonts.plusJakartaSans(color: GrenziTheme.green, fontWeight: FontWeight.w700, fontSize: 12)),
                   ),
                 )),
+            const SizedBox(height: 8),
+            const Text(
+              'Freimengen pro Person und Tag. Alkohol und Tabak erst ab 17 Jahren. Quelle: BAZG.',
+              style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 11, height: 1.3),
+            ),
           ],
         ),
       ),
@@ -225,33 +330,119 @@ class ZollTab extends StatelessWidget {
   }
 
   void _openCustomsOfficesSheet(BuildContext context) {
+    const offices = [
+      {
+        'name': 'Zollamt Rheinfelden-Autobahn',
+        'address': 'Warmbacher Straße 90, 79618 Rheinfelden',
+        'stamp': 'Täglich 07:00 – 23:00',
+        'office': 'Mo – Fr 04:45 – 22:00',
+      },
+      {
+        'name': 'Zollamt Bad Säckingen',
+        'address': 'Fricktalstraße 2, 79713 Bad Säckingen',
+        'stamp': 'Mo – Fr 05:00 – 22:00\nSa 06:00 – 22:00\nSo & Feiertag 10:00 – 18:00',
+        'office': 'Mo – Fr 07:00 – 17:00',
+      },
+      {
+        'name': 'Zollamt Laufenburg',
+        'address': 'Flößerstraße 2, 79725 Laufenburg',
+        'stamp': 'Mo – Fr 07:30 – 22:00\nSa 08:30 – 22:00',
+        'office': 'Mo – Fr 07:30 – 17:00',
+      },
+      {
+        'name': 'Zollamt Waldshut',
+        'address': 'Ausfuhrkassenzettel-Servicepoint\nRheinbrückenstraße 12, 79761 Waldshut-Tiengen',
+        'stamp': 'Täglich rund um die Uhr (24/7)',
+        'office': 'Mo – Fr 05:00 – 19:00\nSa 08:00 – 12:00',
+      },
+      {
+        'name': 'Zollamt Rheinheim',
+        'address': 'Ausfuhrschalter Rathausring 9\n(Bürgerzentrum), 79790 Küssaberg-Rheinheim',
+        'stamp': 'Mo – Sa 08:30 – 21:00',
+        'office': 'Mo – Sa 08:30 – 21:00',
+      },
+    ];
+
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: GrenziTheme.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Zollämter Hochrhein', style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w800, color: GrenziTheme.ink)),
-            const SizedBox(height: 14),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.flag_rounded, color: GrenziTheme.orange),
-              title: Text('Zollamt Laufenburg (Brücke)', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('Reiseverkehr: 24/7 geöffnet'),
-            ),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.flag_rounded, color: GrenziTheme.orange),
-              title: Text('Zollamt Bad Säckingen / Stein', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('Reiseverkehr: 24/7 geöffnet'),
-            ),
-          ],
+      builder: (ctx) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Zollämter Hochrhein', style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w800, color: GrenziTheme.ink)),
+              const SizedBox(height: 4),
+              const Text('Abstempeln = Reisendenabfertigung', style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 12)),
+              const SizedBox(height: 14),
+              ...offices.map((office) => Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: GrenziTheme.background,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.flag_rounded, color: GrenziTheme.orange, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                office['name']!,
+                                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: GrenziTheme.ink, fontSize: 14.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 28),
+                          child: Text(office['address']!, style: const TextStyle(color: GrenziTheme.secondaryText, fontSize: 12, height: 1.25)),
+                        ),
+                        const SizedBox(height: 10),
+                        _buildHoursRow('Abstempeln', office['stamp']!),
+                        const SizedBox(height: 6),
+                        _buildHoursRow('Büro', office['office']!),
+                      ],
+                    ),
+                  )),
+              const Text(
+                'Quelle: zoll.de (Stand Dezember 2026). Feiertage können abweichen. Angaben ohne Gewähr.',
+                style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 11, height: 1.3),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHoursRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 92,
+          child: Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700, color: GrenziTheme.ink),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600, color: GrenziTheme.green, height: 1.3),
+          ),
+        ),
+      ],
     );
   }
 }

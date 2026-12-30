@@ -1,7 +1,9 @@
+import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/grenzi_theme.dart';
-import 'grenzi_mascot.dart';
+import 'grenzi_animated_mascot.dart';
 
 class GrenziTipCarousel extends StatefulWidget {
   const GrenziTipCarousel({super.key});
@@ -11,26 +13,80 @@ class GrenziTipCarousel extends StatefulWidget {
 }
 
 class _GrenziTipCarouselState extends State<GrenziTipCarousel> {
-  final PageController _controller = PageController();
+  late final PageController _controller;
   int _currentPage = 0;
+  Timer? _autoPlayTimer;
+  static const Duration _autoPlayInterval = Duration(milliseconds: 4200);
+  static const Duration _slideDuration = Duration(milliseconds: 450);
 
   final List<Map<String, String>> _tips = const [
     {
-      'title': "Grenzi's Tipp:",
-      'text': 'Denk an den „Grünen Zettel“ für die MwSt.-Rückerstattung!',
+      'title': 'Fremdwährung-Falle!',
+      'text': 'Zahl am Terminal immer in Landeswährung (DE €, CH CHF) – nie umrechnen lassen!',
+      'asset': 'assets/grenzi_tanken.png',
     },
     {
-      'title': "Grenzi's Tipp:",
-      'text': 'Am Kartenterminal immer in Landeswährung (EUR/CHF) zahlen!',
+      'title': 'Beste Tankzeit in DE',
+      'text': 'In DE tankst du abends (19–22 Uhr) meist spürbar günstiger als morgens.',
+      'asset': 'assets/grenzi_tanken.png',
     },
     {
-      'title': "Grenzi's Tipp:",
-      'text': 'Pro Person sind 300 CHF Einkaufswert zollfrei in die Schweiz!',
+      'title': 'Reservekanister-Regel',
+      'text': 'Der Tankinhalt ist abgabenfrei. Im Reservekanister sind bis 25 Liter Treibstoff zollfrei.',
+      'asset': 'assets/grenzi_tanken.png',
+    },
+    {
+      'title': 'Super E5 = Bleifrei 95',
+      'text': 'E5 (DE) und Bleifrei 95 (CH) sind dasselbe. Vergleiche den Preis in deiner Währung!',
+      'asset': 'assets/grenzi_tanken.png',
+    },
+    {
+      'title': 'Grüner Zettel',
+      'text': 'Ausfuhrschein (ab 50 €) beim deutschen Zoll abstempeln – gibt die MwSt. zurück!',
+      'asset': 'assets/grenzi_zoll.png',
+    },
+    {
+      'title': 'Freigrenzen im Blick',
+      'text': 'Fleisch, Alkohol & Tabak haben eigene Limits – kurz im Waren-Check prüfen.',
+      'asset': 'assets/grenzi_zoll.png',
+    },
+    {
+      'title': 'Kassenbon aufbewahren',
+      'text': 'Bon für die MwSt.-Erstattung direkt auf dem Rückweg stempeln lassen.',
+      'asset': 'assets/grenzi_angebote.png',
+    },
+    {
+      'title': 'Rushhour meiden',
+      'text': 'Freitags & samstags staut es sich an den Brücken – Stau-Tab checken!',
+      'asset': 'assets/grenzi_verkehr.png',
     },
   ];
 
   @override
+  void initState() {
+    super.initState();
+    // Zufälliger Start-Tipp, damit nicht immer derselbe Tipp zuerst kommt.
+    _currentPage = Random().nextInt(_tips.length);
+    _controller = PageController(initialPage: _currentPage);
+    _startAutoPlay();
+  }
+
+  void _startAutoPlay() {
+    _autoPlayTimer?.cancel();
+    _autoPlayTimer = Timer.periodic(_autoPlayInterval, (_) {
+      if (!mounted || !_controller.hasClients) return;
+      final next = (_currentPage + 1) % _tips.length;
+      _controller.animateToPage(
+        next,
+        duration: _slideDuration,
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
   void dispose() {
+    _autoPlayTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -43,22 +99,28 @@ class _GrenziTipCarouselState extends State<GrenziTipCarousel> {
       child: Column(
         children: [
           SizedBox(
-            height: 138,
+            height: 152,
             child: PageView.builder(
               controller: _controller,
               itemCount: _tips.length,
-              onPageChanged: (index) => setState(() => _currentPage = index),
+              onPageChanged: (index) {
+                setState(() => _currentPage = index);
+                // Nach manuellem Swipen den Auto-Timer neu starten.
+                _startAutoPlay();
+              },
               itemBuilder: (context, index) {
                 final tip = _tips[index];
+                final asset = tip['asset']!;
+                final isTippArt = asset == 'assets/grenzi_tipp.png';
                 return Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.only(top: 22),
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
                       // Gradient Card Background
                       Container(
                         width: double.infinity,
-                        height: 124,
+                        height: 120,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
                           gradient: const LinearGradient(
@@ -70,17 +132,21 @@ class _GrenziTipCarouselState extends State<GrenziTipCarousel> {
                         ),
                       ),
                       Positioned(
-                        left: 8,
-                        top: -10,
-                        bottom: 4,
-                        child: const GrenziMascot(size: 112),
+                        left: 4,
+                        top: -16,
+                        child: GrenziAnimatedMascot(
+                          baseAsset: asset,
+                          altFrameAsset: isTippArt ? 'assets/grenzi_tipp_wink.png' : null,
+                          altDuration: const Duration(milliseconds: 380),
+                          height: 136,
+                        ),
                       ),
                       // White Speech Bubble with 1.5px dark border
                       Positioned(
-                        left: 124,
+                        left: 128,
                         right: 12,
-                        top: 12,
-                        bottom: 12,
+                        top: 10,
+                        bottom: 10,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
@@ -94,6 +160,8 @@ class _GrenziTipCarouselState extends State<GrenziTipCarousel> {
                             children: [
                               Text(
                                 tip['title']!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
@@ -124,15 +192,17 @@ class _GrenziTipCarouselState extends State<GrenziTipCarousel> {
           ),
           const SizedBox(height: 10),
           // Pagination dots
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 4,
             children: List.generate(_tips.length, (index) {
               final active = index == _currentPage;
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: active ? 8 : 6,
-                height: active ? 8 : 6,
+                width: active ? 7 : 5,
+                height: active ? 7 : 5,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: active ? GrenziTheme.orange : const Color(0xFFCBD5E1),
