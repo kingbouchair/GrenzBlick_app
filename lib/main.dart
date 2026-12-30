@@ -34,6 +34,38 @@ class GrenziApp extends StatelessWidget {
       title: 'grenzi.',
       debugShowCheckedModeBanner: false,
       theme: GrenziTheme.lightTheme,
+      builder: (context, child) {
+        final content = child ?? const SizedBox.shrink();
+        // Auf Desktop/Tablet: App wie eine klare, zentrierte Spalte zeigen.
+        if (MediaQuery.sizeOf(context).width <= 700) return content;
+        return ColoredBox(
+          color: const Color(0xFFE9EEF5),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: [
+                      BoxShadow(
+                        color: GrenziTheme.ink.withOpacity(0.14),
+                        blurRadius: 36,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(26),
+                    child: content,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
       home: const MainGatekeeper(),
     );
   }

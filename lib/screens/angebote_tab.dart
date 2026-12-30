@@ -78,7 +78,13 @@ class _AngeboteTabState extends State<AngeboteTab> {
             assetHeight: 68,
           ),
           const SizedBox(height: 10),
-          if (feed != null) _buildStatusRow(feed),
+          if (feed != null) ...[
+            _buildStatusRow(feed),
+            if (!feed.live) ...[
+              const SizedBox(height: 8),
+              _buildStoredNotice(feed),
+            ],
+          ],
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
@@ -110,7 +116,7 @@ class _AngeboteTabState extends State<AngeboteTab> {
           if (_loading && feed == null)
             _buildLoading()
           else if (deals.isEmpty)
-            _buildEmpty()
+            _buildEmpty(feed)
           else ...[
             Row(
               children: [
@@ -147,7 +153,7 @@ class _AngeboteTabState extends State<AngeboteTab> {
               style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 11.5),
             ),
             const SizedBox(height: 10),
-            ...deals.map(_buildDealCard),
+            ...deals.map((d) => _buildDealCard(d, feed)),
           ],
           const SizedBox(height: 4),
           Container(
@@ -176,7 +182,7 @@ class _AngeboteTabState extends State<AngeboteTab> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Schweiz-Deals live von aktionis.ch. Deutschland-Aktionen aus dem laufenden ALDI-SÜD-Prospekt – abgelaufene Aktionen verschwinden automatisch. Preise ohne Gewähr.',
+            'Schweizer Deals live von aktionis.ch (im Web über unseren eigenen Abruf). Deutschland-Aktionen aus dem laufenden ALDI-SÜD-Prospekt. Gespeicherte Angebote laufen automatisch ab. Preise ohne Gewähr.',
             style: TextStyle(
                 color: GrenziTheme.secondaryText, fontSize: 11, height: 1.3),
           ),
@@ -186,29 +192,57 @@ class _AngeboteTabState extends State<AngeboteTab> {
   }
 
   Widget _buildStatusRow(OfferFeed feed) {
+    final now = DateTime.now();
+    final expired = feed.isExpiredAt(now);
+    final live = feed.live && !expired;
+    final color = live
+        ? GrenziTheme.green
+        : (expired ? GrenziTheme.red : GrenziTheme.orange);
+    final title = live
+        ? 'Live von aktionis.ch'
+        : (expired
+            ? 'Angebotsstand abgelaufen'
+            : 'Gespeicherter Stand – nicht live bestätigt');
+    final sub = expired
+        ? 'Letzter Stand: ${_stamp(feed.updatedAt)}'
+        : 'Stand: ${_stamp(feed.updatedAt)} · gültig bis ${_stamp(feed.expiresAt)}';
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           width: 8,
           height: 8,
+          margin: const EdgeInsets.only(top: 5),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: feed.live ? GrenziTheme.green : GrenziTheme.borderLight,
+            color: color,
           ),
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            feed.live
-                ? 'Live von aktionis.ch · ${_stamp(feed.updatedAt)}'
-                : 'Stand: ${_stamp(feed.updatedAt)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: GrenziTheme.secondaryText,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: GrenziTheme.ink,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                sub,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  color: GrenziTheme.secondaryText,
+                  height: 1.25,
+                ),
+              ),
+            ],
           ),
         ),
         InkWell(
@@ -221,6 +255,40 @@ class _AngeboteTabState extends State<AngeboteTab> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildStoredNotice(OfferFeed feed) {
+    final expired = feed.isExpiredAt(DateTime.now());
+    final color = expired ? GrenziTheme.red : GrenziTheme.orange;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.09),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(expired ? Icons.history_rounded : Icons.cloud_off_rounded,
+              size: 16, color: color),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              expired
+                  ? 'Alte Schweizer Deals sind ausgeblendet. Zum Aktualisieren nach unten ziehen oder die Prospekte öffnen.'
+                  : 'Keine Live-Verbindung. Die Schweizer Deals haben den Stand ${_stamp(feed.updatedAt)} und können veraltet sein.',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: GrenziTheme.ink,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -237,8 +305,9 @@ class _AngeboteTabState extends State<AngeboteTab> {
     );
   }
 
-  Widget _buildEmpty() {
+  Widget _buildEmpty(OfferFeed? feed) {
     final isDe = _filter == 'DE';
+    final expired = feed != null && feed.isExpiredAt(DateTime.now());
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -251,9 +320,11 @@ class _AngeboteTabState extends State<AngeboteTab> {
           Image.asset('assets/grenzi_idle.png', height: 100, fit: BoxFit.contain),
           const SizedBox(height: 8),
           Text(
-            isDe
-                ? 'Gerade keine aktuellen Deutschland-Deals'
-                : 'Gerade keine aktuellen Deals',
+            expired
+                ? 'Gespeicherte Angebote sind abgelaufen'
+                : (isDe
+                    ? 'Gerade keine aktuellen Deutschland-Deals'
+                    : 'Gerade keine aktuellen Deals'),
             textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 15,
@@ -262,10 +333,12 @@ class _AngeboteTabState extends State<AngeboteTab> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Die Wochen-Prospekte findest du im Tab „Prospekte“ – dort sind alle Händler verlinkt.',
+          Text(
+            expired
+                ? 'Zum Aktualisieren nach unten ziehen. Die aktuellen Prospekte sind im Tab „Prospekte“ verlinkt.'
+                : 'Die Wochen-Prospekte findest du im Tab „Prospekte“ – dort sind alle Händler verlinkt.',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: GrenziTheme.secondaryText,
               fontSize: 12.5,
               height: 1.3,
@@ -296,7 +369,19 @@ class _AngeboteTabState extends State<AngeboteTab> {
     );
   }
 
-  Widget _buildDealCard(WeeklyDeal deal) {
+  String _validityText(WeeklyDeal deal, OfferFeed? feed) {
+    if (deal.country == 'CH') {
+      if (feed == null || !feed.live) {
+        return feed == null
+            ? 'Kein Live-Stand bestätigt'
+            : 'Stand: ${_stamp(feed.updatedAt)} · nicht live bestätigt';
+      }
+      return 'Live · Stand: ${_stamp(feed.updatedAt)}';
+    }
+    return deal.validity;
+  }
+
+  Widget _buildDealCard(WeeklyDeal deal, OfferFeed? feed) {
     final isEur = deal.currency == 'EUR';
     final priceText = isEur
         ? '€ ${deal.price.toStringAsFixed(2)}'
@@ -436,7 +521,7 @@ class _AngeboteTabState extends State<AngeboteTab> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        deal.validity,
+                        _validityText(deal, feed),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

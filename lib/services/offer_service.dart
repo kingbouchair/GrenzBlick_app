@@ -81,28 +81,37 @@ class ProspectusStore {
   });
 }
 
-/// Geladene Angebotsliste inkl. Stand.
+/// Geladene Angebotsliste inkl. Stand und Ablaufdatum.
 class OfferFeed {
   final List<WeeklyDeal> deals;
   final DateTime updatedAt;
   final bool live;
+  final DateTime expiresAt;
 
   const OfferFeed({
     required this.deals,
     required this.updatedAt,
     required this.live,
+    required this.expiresAt,
   });
+
+  /// Ab diesem Zeitpunkt gilt der Stand als abgelaufen.
+  bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
 }
 
 /// Lädt Top-Deals automatisch:
 /// 1. Live von aktionis.ch (Schweiz) – wird beim Öffnen und per Pull-to-Refresh geholt.
+///    Im Web läuft der Abruf über den eigenen Proxy der Webseite (kein CORS-Problem).
 /// 2. Deutschland-Aktionen aus der gebündelten Datei (mit Enddatum, laufen automatisch aus).
 /// 3. Fällt bei Offline auf den letzten Cache oder die eingebaute Datei zurück.
+///    Cache und Datei haben ein Ablaufdatum; danach verschwinden alte CH-Deals.
 class OfferService {
   static const String _cacheKey = 'offer_feed_v2';
   static const String _assetPath = 'assets/data/offers.json';
-  static const String _aktionisUrl = 'https://aktionis.ch/deals';
+  static const String _aktionisUrl = 'https://www.aktionis.ch/deals';
+  static const String _proxyEnv = String.fromEnvironment('DEALS_PROXY_URL');
   static const Duration _freshFor = Duration(hours: 2);
+  static const Duration _liveTtl = Duration(hours: 24);
 
   static OfferFeed? _seedMemory;
 
@@ -117,14 +126,13 @@ class OfferService {
   /// Holt frische Deals von aktionis.ch. Gibt null zurück, wenn nichts
   /// Neues geladen wurde (Cache noch frisch, offline oder Seite geändert).
   static Future<OfferFeed?> refresh({bool forceRefresh = false}) async {
-    // Im Web blockiert CORS den direkten Abruf – dort gilt die eingebaute Datei.
-    if (kIsWeb) return null;
     final now = DateTime.now();
     final cached = await _readCache();
 
     if (!forceRefresh &&
         cached != null &&
         cached.live &&
+        !cached.isExpiredAt(now) &&
         now.difference(cached.updatedAt) < _freshFor) {
       return null;
     }
@@ -138,7 +146,12 @@ class OfferService {
             .toList();
         final merged = <WeeklyDeal>[...liveDeals, ...deDeals]
           ..sort(_byDiscount);
-        final feed = OfferFeed(deals: merged, updatedAt: now, live: true);
+        final feed = OfferFeed(
+          deals: merged,
+          updatedAt: now,
+          live: true,
+          expiresAt: now.add(_liveTtl),
+        );
         await _writeCache(feed);
         return feed;
       }
@@ -148,10 +161,22 @@ class OfferService {
     return null;
   }
 
+  /// Entfernt abgelaufene Aktionen. Ist der ganze Stand abgelaufen, werden
+  /// auch die Schweizer Deals ausgeblendet (sie gelten nur mit Live-Abruf).
   static OfferFeed _clean(OfferFeed feed, DateTime now) {
-    final deals = feed.deals.where((d) => !d.isExpiredAt(now)).toList()
+    final expired = feed.isExpiredAt(now);
+    final deals = feed.deals.where((d) {
+      if (d.isExpiredAt(now)) return false;
+      if (expired && d.country == 'CH') return false;
+      return true;
+    }).toList()
       ..sort(_byDiscount);
-    return OfferFeed(deals: deals, updatedAt: feed.updatedAt, live: feed.live);
+    return OfferFeed(
+      deals: deals,
+      updatedAt: feed.updatedAt,
+      live: feed.live && !expired,
+      expiresAt: feed.expiresAt,
+    );
   }
 
   static int _byDiscount(WeeklyDeal a, WeeklyDeal b) {
@@ -160,14 +185,25 @@ class OfferService {
     return a.price.compareTo(b.price);
   }
 
+  static Uri _dealsUri() {
+    if (_proxyEnv.isNotEmpty) return Uri.parse(_proxyEnv);
+    // Im Web liegt der Proxy auf derselben Domain wie die App.
+    if (kIsWeb) return Uri.base.resolve('/api/deals');
+    return Uri.parse(_aktionisUrl);
+  }
+
   static Future<List<WeeklyDeal>> _fetchAktionisDeals() async {
-    final res = await http.get(
-      Uri.parse(_aktionisUrl),
-      headers: const {
-        'User-Agent': 'Mozilla/5.0 (Linux; Android 13) Grenzi/1.1',
-        'Accept': 'text/html',
-      },
-    ).timeout(const Duration(seconds: 10));
+    final uri = _dealsUri();
+    final viaProxy = _proxyEnv.isNotEmpty || kIsWeb;
+    final res = viaProxy
+        ? await http.get(uri).timeout(const Duration(seconds: 12))
+        : await http.get(
+            uri,
+            headers: const {
+              'User-Agent': 'Mozilla/5.0 (Linux; Android 13) Grenzi/1.2',
+              'Accept': 'text/html',
+            },
+          ).timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) {
       throw Exception('HTTP ${res.statusCode}');
     }
@@ -247,11 +283,25 @@ class OfferService {
       final updated =
           DateTime.tryParse(data['updatedAt']?.toString() ?? '')?.toLocal() ??
               DateTime.now();
-      _seedMemory = OfferFeed(deals: list, updatedAt: updated, live: false);
+      final expires =
+          DateTime.tryParse(data['validUntil']?.toString() ?? '')?.toLocal() ??
+              updated.add(const Duration(hours: 48));
+      _seedMemory = OfferFeed(
+        deals: list,
+        updatedAt: updated,
+        live: false,
+        expiresAt: expires,
+      );
       return _seedMemory!;
     } catch (e) {
       debugPrint('Angebots-Datei konnte nicht gelesen werden: $e');
-      return OfferFeed(deals: const [], updatedAt: DateTime.now(), live: false);
+      final now = DateTime.now();
+      return OfferFeed(
+        deals: const [],
+        updatedAt: now,
+        live: false,
+        expiresAt: now.add(const Duration(hours: 24)),
+      );
     }
   }
 
@@ -268,10 +318,14 @@ class OfferService {
       final updated =
           DateTime.tryParse(data['updatedAt']?.toString() ?? '')?.toLocal();
       if (updated == null) return null;
+      final expires =
+          DateTime.tryParse(data['expiresAt']?.toString() ?? '')?.toLocal() ??
+              updated.add(_liveTtl);
       return OfferFeed(
         deals: list,
         updatedAt: updated,
         live: data['live'] == true,
+        expiresAt: expires,
       );
     } catch (e) {
       debugPrint('Angebots-Cache konnte nicht gelesen werden: $e');
@@ -286,6 +340,7 @@ class OfferService {
         _cacheKey,
         json.encode({
           'updatedAt': feed.updatedAt.toUtc().toIso8601String(),
+          'expiresAt': feed.expiresAt.toUtc().toIso8601String(),
           'live': feed.live,
           'deals': feed.deals.map((d) => d.toJson()).toList(),
         }),

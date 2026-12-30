@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/holiday_service.dart';
 import '../theme/grenzi_theme.dart';
 import '../widgets/grenzi_icons.dart';
 import '../widgets/tab_header.dart';
@@ -15,7 +16,7 @@ class ZollTab extends StatelessWidget {
       children: [
         const TabHeader(
           title: 'Zoll & Info',
-          subtitle: 'Einkaufs-Check, Freimengen & Zollämter',
+          subtitle: 'Einkaufs-Check, Freimengen, Zollämter & Feiertage',
           asset: 'assets/grenzi_zoll.png',
           assetHeight: 66,
         ),
@@ -45,6 +46,13 @@ class ZollTab extends StatelessWidget {
               icon: const GrenziClockFlagIcon(size: 54),
               title: 'Zollämter &\nÖffnungszeiten',
               onTap: () => _openCustomsOfficesSheet(context),
+            ),
+            _buildTile(
+              context,
+              icon: const Icon(Icons.event_available_rounded,
+                  size: 54, color: GrenziTheme.orange),
+              title: 'Feiertage &\nSilvester-Zeiten',
+              onTap: () => _openHolidaySheet(context),
             ),
           ],
         ),
@@ -421,6 +429,167 @@ class ZollTab extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _openHolidaySheet(BuildContext context) {
+    final holidays = HolidayService.upcoming(DateTime.now(), count: 8);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: GrenziTheme.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Feiertage & Öffnungszeiten',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 20, fontWeight: FontWeight.w800, color: GrenziTheme.ink),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Nächste Feiertage in Aargau (CH) und Baden-Württemberg (DE).',
+                style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 12.5),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      GrenziTheme.orange.withOpacity(0.16),
+                      GrenziTheme.orange.withOpacity(0.05),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.celebration_rounded,
+                            size: 20, color: GrenziTheme.orange),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Silvester & Neujahr',
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14.5, fontWeight: FontWeight.w800, color: GrenziTheme.ink),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Am 24.12. und 31.12. schliessen viele Läden früher: in der Schweiz oft um 16–18 Uhr, in Deutschland oft um 14–16 Uhr. Am 25./26.12. und am 1.1. sind die meisten Geschäfte geschlossen. Am 2.1. haben Schweizer Läden regional unterschiedlich offen.',
+                      style: TextStyle(fontSize: 12.5, color: GrenziTheme.ink, height: 1.35),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Filialzeiten können abweichen – prüfe die Öffnungszeiten deines Ladens oder den Prospekt.',
+                      style: TextStyle(fontSize: 11.5, color: GrenziTheme.secondaryText, height: 1.3),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              ...holidays.map(_buildHolidayRow),
+              const SizedBox(height: 4),
+              const Text(
+                'Feiertage ohne Gewähr. Regionale und lokale Regelungen können abweichen.',
+                style: TextStyle(color: GrenziTheme.secondaryText, fontSize: 11, height: 1.3),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHolidayRow(HolidayInfo holiday) {
+    final d = holiday.date;
+    final sameName = holiday.chName != null && holiday.chName == holiday.deName;
+    final title = sameName
+        ? holiday.chName!
+        : (holiday.chName ?? holiday.deName ?? 'Feiertag');
+    final alt = !sameName && holiday.chName != null && holiday.deName != null
+        ? 'DE: ${holiday.deName}'
+        : null;
+    final dateLabel =
+        '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year % 100}';
+
+    Widget badge(String label, Color color) => Container(
+          margin: const EdgeInsets.only(left: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.11),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+                fontSize: 10, fontWeight: FontWeight.w800, color: color),
+          ),
+        );
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: GrenziTheme.background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 56,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  HolidayService.weekdayShort(d),
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13.5, fontWeight: FontWeight.w800, color: GrenziTheme.orange),
+                ),
+                Text(
+                  dateLabel,
+                  style: const TextStyle(
+                      fontSize: 10.5, color: GrenziTheme.secondaryText, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13.5, fontWeight: FontWeight.w700, color: GrenziTheme.ink, height: 1.2),
+                ),
+                if (alt != null)
+                  Text(
+                    alt,
+                    style: const TextStyle(
+                        fontSize: 11, color: GrenziTheme.secondaryText, height: 1.25),
+                  ),
+              ],
+            ),
+          ),
+          if (holiday.chName != null) badge('CH', GrenziTheme.red),
+          if (holiday.deName != null) badge('DE', GrenziTheme.ink),
+        ],
       ),
     );
   }

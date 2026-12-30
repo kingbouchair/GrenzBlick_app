@@ -1,46 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="grenzi. – Preise, Tanken und Zollinfos an der Grenze.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="grenzi. – Tankenpreise, Top-Deals, Prospekte, Zoll und Stau für die Schweiz und Deutschland.">
+  <meta name="theme-color" content="#F97316">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="grenzi.">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>grenzi.</title>
+  <title>grenzi. – Tanken, Angebote &amp; Zoll an der Grenze</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; padding: 0; background: #F3F5F8; height: 100%; }
+    #grenzi-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; background: #F3F5F8;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    #grenzi-loading img { height: 64px; width: auto; }
+    #grenzi-loading .spinner {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 3px solid #E2E8F0; border-top-color: #F97316;
+      animation: grenzi-spin .8s linear infinite;
+    }
+    #grenzi-loading p { color: #64748B; font-size: 13px; font-weight: 600; margin: 0; }
+    @keyframes grenzi-spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
-  <!--
-  You can customize the "flutter_bootstrap.js" script.
-  This is useful to provide a custom configuration to the Flutter loader
-  or to give the user feedback during the initialization process.
-
-  For more details:
-  * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="grenzi-loading" role="status" aria-label="grenzi. wird geladen">
+    <img src="assets/assets/grenzi_logo_wordmark.png" alt="grenzi.">
+    <div class="spinner"></div>
+    <p>grenzi. wird geladen …</p>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('grenzi-loading');
+      if (el) el.parentNode.removeChild(el);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
